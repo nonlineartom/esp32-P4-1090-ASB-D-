@@ -1,0 +1,103 @@
+menu "ESP32-P4 ADS-B Receiver"
+
+choice P4_ADSB_SDR_MODE
+    prompt "RTL-SDR test mode"
+    default P4_ADSB_SDR_LIVE_ADSB
+
+    config P4_ADSB_SDR_LIVE_ADSB
+        bool "Live 1090 MHz ADS-B demodulation"
+
+    config P4_ADSB_SDR_COUNTER_TEST
+        bool "RTL2832U counter-stream throughput test"
+endchoice
+
+config P4_ADSB_RECEIVER_LATITUDE
+    string "Receiver latitude"
+    default "0.0"
+
+config P4_ADSB_RECEIVER_LONGITUDE
+    string "Receiver longitude"
+    default "0.0"
+
+config P4_ADSB_RECEIVER_CPR_MAX_RANGE_NM
+    int "Maximum receiver-relative CPR range (NM)"
+    range 1 180
+    default 180
+
+config P4_ADSB_CPR_MAX_AIRCRAFT_SPEED_KT
+    int "Maximum plausible aircraft speed (kt)"
+    range 100 3000
+    default 1200
+
+config P4_ADSB_CPR_MOVEMENT_MARGIN_NM
+    int "CPR movement tolerance (NM)"
+    range 0 20
+    default 1
+
+config P4_ADSB_SDR_RECONNECT_DELAY_S
+    int "RTL-SDR reconnect delay (seconds)"
+    range 1 30
+    default 2
+
+config P4_ADSB_WIFI_ENABLED
+    bool "Connect through the onboard ESP32-C6"
+    default n
+
+if P4_ADSB_WIFI_ENABLED
+
+choice P4_ADSB_WIFI_MODE
+    prompt "Wi-Fi operating mode"
+    default P4_ADSB_WIFI_AUTOMATIC
+
+    config P4_ADSB_WIFI_AUTOMATIC
+        bool "Join an existing access point, then fall back to receiver AP"
+
+    config P4_ADSB_WIFI_SOFTAP
+        bool "Create a local receiver access point"
+
+    config P4_ADSB_WIFI_STATION
+        bool "Join an existing access point"
+endchoice
+
+if P4_ADSB_WIFI_STATION || P4_ADSB_WIFI_AUTOMATIC
+
+config P4_ADSB_WIFI_SSID
+    string "Wi-Fi network name"
+    default ""
+
+config P4_ADSB_WIFI_PASSWORD
+    string "Wi-Fi password"
+    default ""
+
+config P4_ADSB_WIFI_MAX_RETRIES
+    int "Connection retries"
+    range 0 20
+    default 5
+
+config P4_ADSB_WIFI_CONNECT_TIMEOUT_S
+    int "Initial connection timeout (seconds)"
+    range 1 120
+    default 20
+
+endif
+
+if P4_ADSB_WIFI_SOFTAP || P4_ADSB_WIFI_AUTOMATIC
+
+config P4_ADSB_WIFI_AP_SSID
+    string "Access-point network name"
+    default "ESP32P4-ADSB"
+
+config P4_ADSB_WIFI_AP_PASSWORD
+    string "Access-point password"
+    default "adsb1090"
+
+config P4_ADSB_WIFI_AP_CHANNEL
+    int "Access-point channel"
+    range 1 13
+    default 6
+
+endif
+
+endif
+
+endmenu
